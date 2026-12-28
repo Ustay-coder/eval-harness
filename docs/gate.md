@@ -12,7 +12,7 @@ With the default limits, the gate fails when one of these is true:
 - One case's success rate falls by 40 points or more.
 - A case in the baseline was not run.
 
-`WARN` lines name what the gate did not check, and they do not change the exit code.
+`WARN` lines name what the gate did not check, and they do not change the exit code. One of them lists every case that passed fewer runs than in the baseline, such as `id-space (5/5 to 4/5)`, because a small fall does not fail the gate. One lost run can be chance. The same case on the list again and again is worth a look.
 
 To make the gate block merges in your own repository, mark its job as a required check in the branch protection settings.
 

@@ -112,7 +112,7 @@ Yellow is what you supply or do, blue is a saved file, and red is where a releas
 
 | Exit code of `gate` | Meaning | What to do |
 |---|---|---|
-| 0 | Passed | Read the `WARN` lines. They name what the gate did not check. |
+| 0 | Passed | Read the `WARN` lines. They name what the gate did not check, and cases that got worse without failing the gate. |
 | 1 | Failed | Fix the agent. Each `FAIL` line names a reason. |
 | 2 | Could not decide | Do not treat this as a pass. Fix what the `UNDECIDED` or `error:` line names, then run again. |
 

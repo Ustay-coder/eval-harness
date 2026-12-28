@@ -106,6 +106,26 @@ def test_gate_ignores_a_fall_that_noise_explains_and_blocks_a_broad_one() -> Non
     assert [reason.split(" fell")[0] for reason in broad.failures] == ["pass^5"]
 
 
+def test_gate_names_every_case_that_got_worse_without_blocking() -> None:
+    baseline, report = report_for("oracle"), report_for("oracle")
+    small, big = [i for i, row in report["cases"].items() if not row["critical"]][:2]
+    report["cases"][small]["passed"] = 4
+    # One lost run moves pass^5 by less than max_drop, so no other line mentions it.
+    decision = decide(report, baseline, Policy())
+    assert (decision.failures, decision.exit_code) == ([], 0)
+    assert [w for w in decision.warnings if "fewer runs" in w] == [
+        f"1 of {len(CASES)} compared cases passed fewer runs than in the baseline: "
+        f"{small} (5/5 to 4/5)"
+    ]
+    report["cases"][big]["passed"] = 2
+    [warning] = [w for w in decide(report, baseline, Policy()).warnings if "fewer runs" in w]
+    assert warning.startswith("2 of ")
+    assert warning.endswith(f": {big} (5/5 to 2/5), {small} (5/5 to 4/5)")
+    # A case that got better is not listed.
+    improved = decide(baseline, report, Policy(min_pass_all_k=0))
+    assert not any("fewer runs" in w for w in improved.warnings)
+
+
 def test_gate_is_undecided_when_no_case_matches_the_baseline() -> None:
     edited = [replace(case, input=case.input + "!") for case in CASES]
     decision = decide(report_for("oracle", cases=edited), report_for("oracle"), Policy())
