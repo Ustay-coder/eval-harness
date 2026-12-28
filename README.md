@@ -141,7 +141,7 @@ evalharness gate --no-baseline
 evalharness accept
 ```
 
-From then on, `evalharness gate` compares each run with that baseline. [`examples/deskpilot`](examples/deskpilot) shows a complete setup, including a real agent loop in [`claude.py`](examples/deskpilot/claude.py). Aim for 20 to 50 cases that come from real failures.
+From then on, `evalharness gate` compares each run with that baseline. [`examples/deskpilot`](examples/deskpilot) shows a complete setup, including an agent that runs on Claude Code in [`claude.py`](examples/deskpilot/claude.py). Aim for 20 to 50 cases that come from real failures.
 
 ## How it works
 
@@ -204,17 +204,32 @@ Almost all blocks of an unchanged agent come from `critical` cases, and more run
 
 ## Run the example on Claude
 
-This run calls a real model and costs money. Every case runs 5 times, which makes 120 agent runs plus the judge calls.
+This run calls a real model through [Claude Code](https://code.claude.com/docs/en/setup) and uses your Claude plan. You need macOS, Linux, or WSL, and a Pro, Max, Team, or Enterprise plan. Install Claude Code, sign in with the plan, and check the sign-in:
 
 ```bash
-pip install -e '.[claude]'
-export ANTHROPIC_API_KEY=...
+claude auth login
+claude auth status
+```
+
+You need no API key, and the example ignores API keys in the environment. Do not sign in with a Claude Console account, because Console usage is billed as API usage.
+
+The runs count toward your plan's usage limits. Start with one run per case, which makes 24 agent runs plus the judge calls:
+
+```bash
+evalharness run --agent claude --judge claude -n 1 -k 1
+```
+
+In the full run, `calibrate` makes 36 judge calls, and `run` makes 120 agent runs plus the judge calls:
+
+```bash
 evalharness calibrate --judge claude
 evalharness run --agent claude --judge claude --token-budget 2000000 --traces out/traces.jsonl
 evalharness accept --baseline examples/deskpilot/data/baseline-claude.json
 ```
 
-`--token-budget` counts the agent's tokens, not the judge's. The default model is `claude-opus-5-6`, which has a [30-day data retention requirement](https://support.claude.com/articles/15425996-data-retention-practices-for-covered-models/). To change the model, edit `MODEL` in `examples/deskpilot/claude.py`. So far the Claude agent and judge are tested only against mocked API responses.
+If you reach a usage limit, the runs that follow are errors and the gate exits with code 2. It never counts them as a pass.
+
+`--token-budget` counts the agent's tokens, including cached ones, but not the judge's. Claude Code adds a short note with the date, the platform, and a few general instructions to each prompt, so results can differ from direct API calls. The default model is `claude-opus-5-6`, which has a [30-day data retention requirement](https://support.claude.com/articles/15425996-data-retention-practices-for-covered-models/). To change the model, edit `MODEL` in `examples/deskpilot/claude.py`. The tests use a fake `claude` program. The Claude agent and judge have not been run on a real model yet.
 
 ## Contributing
 

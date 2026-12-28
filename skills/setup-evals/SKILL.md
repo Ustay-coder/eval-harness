@@ -35,10 +35,11 @@ Commit the wheel, because CI installs the same file. Check with `git check-ignor
 
 ## 3. Write `evals/app.py`
 
-Create an empty `evals/__init__.py`. Then follow `<plugin root>/examples/deskpilot/app.py` for the `App`, `<plugin root>/examples/deskpilot/world.py` for the tools, and `<plugin root>/examples/deskpilot/claude.py` for a real agent loop. The types are in `<plugin root>/src/evalharness/app.py` and `<plugin root>/src/evalharness/tools.py`.
+Create an empty `evals/__init__.py`. Then follow `<plugin root>/examples/deskpilot/app.py` for the `App` and `<plugin root>/examples/deskpilot/world.py` for the tools. The types are in `<plugin root>/src/evalharness/app.py` and `<plugin root>/src/evalharness/tools.py`.
 
 - **Tools.** Copy names, arguments, and required fields from the agent's real definitions. Handlers read and change only the `state` they are given. Raise `ToolError` for failures the real tool reports.
 - **Agent wrapper.** Call the user's real prompt, model, and loop. Send every tool call through `tools.call()`. When `blocked` or `error` is set, do what the real loop does with a failed tool: return the message to the model, or raise if the real loop does not catch it. If the agent cannot take its tools from outside, propose that change before you edit the user's code.
+- **Example of a wrapper.** The loop of the agent in `<plugin root>/examples/deskpilot/claude.py` runs inside the Claude Code CLI, so `<plugin root>/examples/deskpilot/tool_server.py` hands its tool calls to `tools.call()`. If the user's agent runs its own loop in Python, call `tools.call()` directly in that loop. It needs no server.
 - **Errors.** Let API errors, crashes, and `StepLimit` leave the wrapper. A caught API error is scored as a bad answer. A crash makes the gate undecided, not failed, so report a crash in the agent's own code to the user as a bug.
 - **Tokens.** Return the tokens used in `AgentResult`. Otherwise `--token-budget` never stops a run.
 - **Threads.** One agent object serves 4 threads. Keep per-run data out of it, or run with `--workers 1`.

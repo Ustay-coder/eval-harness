@@ -14,7 +14,7 @@ fresh_venv() {
 
 level-1() (
   fresh_venv
-  pip install -e '.[claude,dev]'
+  pip install -e '.[dev]'
   ruff check .
   mypy
   pytest -q

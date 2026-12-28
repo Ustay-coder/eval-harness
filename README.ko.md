@@ -141,7 +141,7 @@ evalharness gate --no-baseline
 evalharness accept
 ```
 
-그다음부터 `evalharness gate`는 실행 결과를 이 기준선과 비교합니다. 전체 구성은 [`examples/deskpilot`](examples/deskpilot)에 있고, 실제 에이전트 루프는 [`claude.py`](examples/deskpilot/claude.py)에 있습니다. 실제 실패에서 나온 사례 20~50개를 목표로 하세요.
+그다음부터 `evalharness gate`는 실행 결과를 이 기준선과 비교합니다. 전체 구성은 [`examples/deskpilot`](examples/deskpilot)에 있고, Claude Code로 실행하는 에이전트는 [`claude.py`](examples/deskpilot/claude.py)에 있습니다. 실제 실패에서 나온 사례 20~50개를 목표로 하세요.
 
 ## 작동 방식
 
@@ -204,17 +204,32 @@ evalharness promote prod.jsonl <trace_id> --case-id final-sale-7 --bucket wrong_
 
 ## Claude로 예제 실행하기
 
-실제 모델을 호출하므로 비용이 듭니다. 사례마다 5번씩 에이전트를 120번 실행하고, 심사 호출이 더해집니다.
+[Claude Code](https://code.claude.com/docs/ko/setup)를 통해 실제 모델을 호출하고, 여러분의 Claude 구독을 사용합니다. macOS, Linux, WSL 중 하나와 Pro, Max, Team, Enterprise 중 한 가지 구독이 필요합니다. Claude Code를 설치하고 구독 계정으로 로그인한 뒤 상태를 확인하세요.
 
 ```bash
-pip install -e '.[claude]'
-export ANTHROPIC_API_KEY=...
+claude auth login
+claude auth status
+```
+
+API 키는 필요 없고, 환경 변수에 있는 API 키는 무시합니다. Claude Console 계정으로는 로그인하지 마세요. Console 사용량은 API 요금으로 청구됩니다.
+
+실행한 만큼 구독의 사용 한도를 씁니다. 먼저 사례마다 한 번씩만 실행해 보세요. 에이전트를 24번 실행하고, 심사 호출이 더해집니다.
+
+```bash
+evalharness run --agent claude --judge claude -n 1 -k 1
+```
+
+전체 실행에서 `calibrate`는 심사 모델을 36번 호출합니다. `run`은 에이전트를 120번 실행하고, 심사 호출이 더해집니다.
+
+```bash
 evalharness calibrate --judge claude
 evalharness run --agent claude --judge claude --token-budget 2000000 --traces out/traces.jsonl
 evalharness accept --baseline examples/deskpilot/data/baseline-claude.json
 ```
 
-`--token-budget`은 에이전트의 토큰만 세고 심사 모델의 토큰은 세지 않습니다. 기본 모델은 `claude-opus-5-6`이고, 이 모델에는 [30일 데이터 보관 요건](https://support.claude.com/articles/15425996-data-retention-practices-for-covered-models/)이 있습니다. 모델은 `examples/deskpilot/claude.py`의 `MODEL`에서 바꿉니다. Claude 에이전트와 심사 모델은 아직 모의 API 응답으로만 시험했습니다.
+사용 한도에 도달하면 그 뒤의 실행은 오류가 되고 게이트는 종료 코드 2로 끝납니다. 통과로 처리하는 일은 없습니다.
+
+`--token-budget`은 캐시된 토큰을 포함해 에이전트의 토큰만 세고, 심사 모델의 토큰은 세지 않습니다. Claude Code는 프롬프트마다 날짜, 플랫폼, 일반 지침 몇 줄을 적은 짧은 메모를 붙이므로, API를 직접 호출할 때와 결과가 다를 수 있습니다. 기본 모델은 `claude-opus-5-6`이고, 이 모델에는 [30일 데이터 보관 요건](https://support.claude.com/articles/15425996-data-retention-practices-for-covered-models/)이 있습니다. 모델은 `examples/deskpilot/claude.py`의 `MODEL`에서 바꿉니다. 테스트는 가짜 `claude` 프로그램을 씁니다. Claude 에이전트와 심사 모델은 아직 실제 모델로 실행해 보지 않았습니다.
 
 ## 기여하기
 

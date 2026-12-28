@@ -1,6 +1,6 @@
 [project]
 name = "evalharness"
-version = "0.3.0"
+version = "0.4.0"
 description = "Closed-loop evals for tool-calling LLM agents"
 readme = "README.md"
 license = "MIT"
@@ -9,7 +9,6 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
-claude = ["anthropic>=2.25,<3"]
 dev = ["pytest>=8", "mypy>=1.11", "ruff>=0.6"]
 
 [project.scripts]

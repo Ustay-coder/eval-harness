@@ -14,7 +14,7 @@ Use a judge only for what code cannot check. If `must_call`, `must_not_call`, or
 ## 1. Write the rubric and the judge
 
 - Write one `Rubric` for each rule in `evals/app.py`. `fail_if` is a yes-or-no question where yes means fail. Follow `<plugin root>/examples/deskpilot/app.py`, and take the fail and pass examples from real replies.
-- Add the judge to `judges`. `ClaudeJudge` in `<plugin root>/examples/deskpilot/claude.py` is a working one. Its `id` must change when the model or the prompt changes. Raise an error when the model gives no verdict.
+- Add the judge to `judges`. `ClaudeJudge` in `<plugin root>/examples/deskpilot/claude.py` is an example that runs on the Claude Code login. The `id` must change when the model or the prompt changes. Raise an error when the model gives no verdict.
 
 ## 2. Prepare replies for a person to label
 

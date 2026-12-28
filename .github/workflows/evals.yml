@@ -37,20 +37,22 @@ jobs:
         if: always()
         with: { name: golden-report, path: out/ }
 
-  # The same gate on a real model. Costs money, so it is off until the repository variable
-  # RUN_CLAUDE_EVALS is "true" and the secret ANTHROPIC_API_KEY exists. Accept and commit
+  # The same gate on a real model, through Claude Code. It uses the usage limits of a Claude
+  # plan, so it is off until the repository variable RUN_CLAUDE_EVALS is "true" and the secret
+  # CLAUDE_CODE_OAUTH_TOKEN exists (make it with `claude setup-token`). Accept and commit
   # baseline-claude.json first: without it the gate exits 2 and this job fails.
   golden-gate-claude:
     if: vars.RUN_CLAUDE_EVALS == 'true' && github.event_name != 'pull_request'
     needs: level-1
     runs-on: ubuntu-latest
     env:
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
-      - run: pip install -e '.[claude]'
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: pip install -e .
       - run: >-
           evalharness run --agent claude --judge claude --token-budget 2000000
           --traces out/traces.jsonl
