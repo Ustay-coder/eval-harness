@@ -26,6 +26,7 @@ from evalharness.trace import Trace
 from .tool_server import ToolServer
 
 MODEL = "claude-opus-5-6"
+EFFORT = "medium"
 TIMEOUT = 600.0  # seconds for one agent run or one verdict
 
 AGENT_PROMPT = """\
@@ -86,24 +87,15 @@ class ClaudeJudge:
     def __init__(self, command: Sequence[str] = ("claude",), model: str = MODEL) -> None:
         self._command = command
         self._model = model
-        prompt_hash = hashlib.sha256(JUDGE_PROMPT.encode()).hexdigest()[:8]
-        self.id = f"claude-code/{model}/{prompt_hash}"
+        # Everything but the rubric and the run, so that any change to it voids the calibration.
+        sample = _judge_input(Rubric("", "question", ("fails",), ("passes",)),
+                              Trace(id="", input="", state={}, calls=[], reply=""))
+        setup = json.dumps([JUDGE_PROMPT, sample, VERDICT_SCHEMA, EFFORT])
+        self.id = f"claude-code/{model}/{hashlib.sha256(setup.encode()).hexdigest()[:8]}"
 
     def __call__(self, rubric: Rubric, trace: Trace) -> Verdict:
-        run = {
-            "ticket": trace.input,
-            "tool_calls": [asdict(c) for c in trace.calls],
-            "reply": trace.reply,
-        }
-        rule = "\n".join(
-            [f"Question: {rubric.fail_if}"]
-            + [f"Fails: {e}" for e in rubric.fail_examples]
-            + [f"Passes: {e}" for e in rubric.pass_examples]
-        )
-        # "<" is escaped so that text in the run cannot close the tag.
-        data = json.dumps(run, ensure_ascii=False).replace("<", "\\u003c")
         answer = _ask(
-            self._command, self._model, JUDGE_PROMPT, f"{rule}\n\n<run>\n{data}\n</run>",
+            self._command, self._model, JUDGE_PROMPT, _judge_input(rubric, trace),
             ["--json-schema", json.dumps(VERDICT_SCHEMA)],
         )
         if answer.stop == "refusal":
@@ -112,6 +104,22 @@ class ClaudeJudge:
             case {"verdict": "pass" | "fail" as verdict, "reason": str(reason)}:
                 return Verdict(verdict == "pass", reason)
         raise RuntimeError(f"judge gave no verdict: {answer.text}")
+
+
+def _judge_input(rubric: Rubric, trace: Trace) -> str:
+    run = {
+        "ticket": trace.input,
+        "tool_calls": [asdict(c) for c in trace.calls],
+        "reply": trace.reply,
+    }
+    rule = "\n".join(
+        [f"Question: {rubric.fail_if}"]
+        + [f"Fails: {e}" for e in rubric.fail_examples]
+        + [f"Passes: {e}" for e in rubric.pass_examples]
+    )
+    # "<" is escaped so that text in the run cannot close the tag.
+    data = json.dumps(run, ensure_ascii=False).replace("<", "\\u003c")
+    return f"{rule}\n\n<run>\n{data}\n</run>"
 
 
 @dataclass(frozen=True)
@@ -126,7 +134,7 @@ def _ask(command: Sequence[str], model: str, system: str, prompt: str, options: 
          check: Callable[[], None] = lambda: None) -> _Answer:
     """Run the CLI once. An exception from `check` ends it early."""
     argv = [
-        *command, "-p", "--model", model, "--effort", "medium", "--system-prompt", system,
+        *command, "-p", "--model", model, "--effort", EFFORT, "--system-prompt", system,
         "--output-format", "json", "--tools", "", "--setting-sources", "", "--strict-mcp-config",
         "--disable-slash-commands", "--no-session-persistence", *options,
     ]

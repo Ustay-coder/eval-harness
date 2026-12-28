@@ -14,7 +14,8 @@ Use a judge only for what code cannot check. If `must_call`, `must_not_call`, or
 ## 1. Write the rubric and the judge
 
 - Write one `Rubric` for each rule in `evals/app.py`. `fail_if` is a yes-or-no question where yes means fail. Follow `<plugin root>/examples/deskpilot/app.py`, and take the fail and pass examples from real replies.
-- Add the judge to `judges`. `ClaudeJudge` in `<plugin root>/examples/deskpilot/claude.py` is an example that runs on the Claude Code login. The `id` must change when the model or the prompt changes. Raise an error when the model gives no verdict.
+- Add the judge to `judges`. `ClaudeJudge` in `<plugin root>/examples/deskpilot/claude.py` is an example that runs on the Claude Code login. The `id` must change when anything the model receives changes, except the rubric and the run: the model, the prompt, the order of the examples, the output schema, or the effort. Raise an error when the model gives no verdict.
+- Show the judge one reply at a time. Do not ask it which of two replies is better, because swapping their order can change its choice.
 
 ## 2. Prepare replies for a person to label
 
@@ -50,4 +51,4 @@ If a rubric is `advisory`, show the user the listed disagreements.
 3. The gate is now undecided, because the baseline used another judge setup. Show the user the new report, and run `accept` only if they agree.
 4. Commit `labels.jsonl`, `calibration.json`, and `baseline.json` in `evals/data/`, and add `--judge <judge>` to the CI job.
 
-A change to the rubric text, the judge model, or the judge prompt cancels the calibration. Repeat step 3 after each one.
+A change to the rubric text or to the judge's `id` cancels the calibration. Repeat step 3 after each one.
