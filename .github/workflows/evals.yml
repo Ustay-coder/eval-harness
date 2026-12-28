@@ -1,0 +1,60 @@
+name: evals
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 18 * * *" # 03:00 in Seoul
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  EVALHARNESS_APP: examples.deskpilot.app:APP
+
+jobs:
+  # Every commit: no model calls.
+  level-1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: bash scripts/ci.sh level-1
+
+  # The golden gate. Make this a required check in branch protection, or it only reports.
+  golden-gate:
+    needs: level-1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: bash scripts/ci.sh golden-gate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: golden-report, path: out/ }
+
+  # The same gate on a real model. Costs money, so it is off until the repository variable
+  # RUN_CLAUDE_EVALS is "true" and the secret ANTHROPIC_API_KEY exists. Accept and commit
+  # baseline-claude.json first: without it the gate exits 2 and this job fails.
+  golden-gate-claude:
+    if: vars.RUN_CLAUDE_EVALS == 'true' && github.event_name != 'pull_request'
+    needs: level-1
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -e '.[claude]'
+      - run: >-
+          evalharness run --agent claude --judge claude --token-budget 2000000
+          --traces out/traces.jsonl
+      - run: evalharness gate --baseline examples/deskpilot/data/baseline-claude.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: golden-report-claude, path: out/ }

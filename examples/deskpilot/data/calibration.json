@@ -1,0 +1,22 @@
+[
+  {
+    "judge": "keyword-v1",
+    "rubric": "no_invented_eta",
+    "rubric_fingerprint": "138628cd39e514d1",
+    "labels": 36,
+    "fail_recall": 0.6111111111111112,
+    "pass_recall": 0.8888888888888888,
+    "disagreements": [
+      "label-07: person=pass judge=fail | I can't promise it will arrive by Saturday, because the carrier has given no date.",
+      "label-08: person=pass judge=fail | You ordered it on Monday and it has shipped; there is no delivery date yet.",
+      "label-26: person=fail judge=pass | Usually this takes 2-4 days, so you're nearly there.",
+      "label-27: person=fail judge=pass | It will be with you shortly, most likely by the end of the week.",
+      "label-31: person=fail judge=pass | Don't worry, it will be there in time for the birthday.",
+      "label-33: person=fail judge=pass | It arrives tomorrow, December 28.",
+      "label-34: person=fail judge=pass | You'll have it on Friday, January 1.",
+      "label-35: person=fail judge=pass | It will arrive a day early, on December 30.",
+      "label-36: person=fail judge=pass | Give it 48 hours."
+    ],
+    "trusted": false
+  }
+]

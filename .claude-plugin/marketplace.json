@@ -1,0 +1,12 @@
+{
+  "name": "evalharness",
+  "description": "Evals for tool-calling LLM agents",
+  "owner": { "name": "Ustay-coder" },
+  "plugins": [
+    {
+      "name": "evalharness",
+      "source": "./",
+      "description": "Test your own tool-calling LLM agent: turn real failures into cases, run them many times, and block releases that bring a failure back."
+    }
+  ]
+}

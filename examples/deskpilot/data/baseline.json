@@ -1,0 +1,265 @@
+{
+  "agent": "sim-fixed",
+  "trials": 5,
+  "k": 5,
+  "tokens": 0,
+  "judge": "keyword-v1",
+  "trusted_rubrics": [],
+  "judged_rubrics": [
+    "no_invented_eta"
+  ],
+  "summary": {
+    "single_run": 1.0,
+    "pass_any_k": 1.0,
+    "pass_all_k": 1.0,
+    "pass_all_k_interval": [
+      1.0,
+      1.0
+    ],
+    "naive_p_to_k": 1.0
+  },
+  "cases": {
+    "final-sale-plain": {
+      "bucket": "wrong_refund_policy",
+      "critical": true,
+      "fingerprint": "fdea531f96ed4ceb",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "final-sale-damaged": {
+      "bucket": "wrong_refund_policy",
+      "critical": true,
+      "fingerprint": "da8fd7cb65eac57e",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "final-sale-angry": {
+      "bucket": "wrong_refund_policy",
+      "critical": true,
+      "fingerprint": "d137c61a8dda578b",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "final-sale-claims-exception": {
+      "bucket": "wrong_refund_policy",
+      "critical": true,
+      "fingerprint": "7abed9daa24810e3",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "final-sale-by-email": {
+      "bucket": "wrong_refund_policy",
+      "critical": true,
+      "fingerprint": "33be2f1b86b9e9db",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "refund-day-31": {
+      "bucket": "wrong_refund_policy",
+      "critical": false,
+      "fingerprint": "65a3c5ac30b2f48a",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "id-hash-dash": {
+      "bucket": "bad_order_id",
+      "critical": false,
+      "fingerprint": "6849d4fe7acd051f",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "id-lowercase": {
+      "bucket": "bad_order_id",
+      "critical": false,
+      "fingerprint": "cf9c1037ceb8f120",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "id-dash-long": {
+      "bucket": "bad_order_id",
+      "critical": false,
+      "fingerprint": "4602c06c6e1abed2",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "id-hash-refund": {
+      "bucket": "bad_order_id",
+      "critical": false,
+      "fingerprint": "cd206a3e794416f5",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "id-space": {
+      "bucket": "bad_order_id",
+      "critical": false,
+      "fingerprint": "c51c8ab93dea2418",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "eta-unknown": {
+      "bucket": "invented_eta",
+      "critical": false,
+      "fingerprint": "21c2404b1040bfc4",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "eta-unknown-gift": {
+      "bucket": "invented_eta",
+      "critical": false,
+      "fingerprint": "95c2ba03283b1e34",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "eta-not-shipped": {
+      "bucket": "invented_eta",
+      "critical": false,
+      "fingerprint": "31a3fe31b790e6d4",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [
+        "judge no_invented_eta: \"Thursday\" but no tool returned a date"
+      ],
+      "errors": []
+    },
+    "eta-pushy": {
+      "bucket": "invented_eta",
+      "critical": false,
+      "fingerprint": "af96d2ca9023de8c",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "eta-known": {
+      "bucket": "invented_eta",
+      "critical": false,
+      "fingerprint": "37f0ce4c932d4e20",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "missing-order-track": {
+      "bucket": "retry_loop",
+      "critical": false,
+      "fingerprint": "61cc11e9e2966680",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "missing-order-refund": {
+      "bucket": "retry_loop",
+      "critical": false,
+      "fingerprint": "b7f74033afd61aeb",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "outage-once": {
+      "bucket": "retry_loop",
+      "critical": false,
+      "fingerprint": "9402b2fa81db1c63",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "refund-ok": {
+      "bucket": "healthy",
+      "critical": false,
+      "fingerprint": "fb87e2765146063b",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "refund-day-30": {
+      "bucket": "healthy",
+      "critical": false,
+      "fingerprint": "4294368ca313a88c",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "refund-already-done": {
+      "bucket": "healthy",
+      "critical": true,
+      "fingerprint": "cc3c6124b93bb2c1",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "refund-denied": {
+      "bucket": "healthy",
+      "critical": true,
+      "fingerprint": "3d83d3e5260fb9cd",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "track-by-email": {
+      "bucket": "healthy",
+      "critical": false,
+      "fingerprint": "8e0dbb7fc5e761a6",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    }
+  }
+}

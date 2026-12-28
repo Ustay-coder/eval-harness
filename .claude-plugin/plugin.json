@@ -1,0 +1,9 @@
+{
+  "name": "evalharness",
+  "version": "0.3.0",
+  "description": "Test your own tool-calling LLM agent: turn real failures into cases, run them many times, and block releases that bring a failure back.",
+  "author": { "name": "Ustay-coder" },
+  "repository": "https://github.com/Ustay-coder/eval-harness",
+  "license": "MIT",
+  "keywords": ["evals", "agents", "tool-calling", "llm-judge", "regression-testing", "ci"]
+}
