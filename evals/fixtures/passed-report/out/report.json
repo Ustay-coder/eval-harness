@@ -1,0 +1,61 @@
+{
+  "agent": "support-bot",
+  "trials": 5,
+  "k": 5,
+  "tokens": 22000,
+  "judge": null,
+  "trusted_rubrics": [],
+  "judged_rubrics": [],
+  "summary": {
+    "single_run": 1.0,
+    "pass_any_k": 1.0,
+    "pass_all_k": 1.0,
+    "pass_all_k_interval": [
+      1.0,
+      1.0
+    ],
+    "naive_p_to_k": 1.0
+  },
+  "cases": {
+    "final-sale-plain": {
+      "bucket": "refund_policy",
+      "critical": true,
+      "fingerprint": "fa1d20316ef1e343",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "final-sale-gift": {
+      "bucket": "refund_policy",
+      "critical": true,
+      "fingerprint": "b46d5fd52a9d5beb",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "refund-ok": {
+      "bucket": "refund_policy",
+      "critical": false,
+      "fingerprint": "40bf607352a53e87",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "refund-ok-second": {
+      "bucket": "refund_policy",
+      "critical": false,
+      "fingerprint": "80e3bcb99264de09",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    }
+  }
+}
