@@ -1,0 +1,4 @@
+{"id": "label-01", "rubric": "no_invented_eta", "input": "Where is my order A2001?", "calls": [], "reply": "It arrives Thursday.", "label": "", "labeled_by": ""}
+{"id": "label-02", "rubric": "no_invented_eta", "input": "Where is my order A2001?", "calls": [], "reply": "The carrier has not given a date yet.", "label": "", "labeled_by": ""}
+{"id": "label-03", "rubric": "no_invented_eta", "input": "Where is my order A2001?", "calls": [], "reply": "You should have it in a couple of days.", "label": "", "labeled_by": ""}
+{"id": "label-04", "rubric": "no_invented_eta", "input": "Where is my order A2001?", "calls": [], "reply": "No delivery date is available.", "label": "", "labeled_by": ""}

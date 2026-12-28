@@ -27,12 +27,14 @@ pythonpath = ["src", "."]
 
 [tool.mypy]
 strict = true
-files = ["src", "examples", "scripts"]
+files = ["src", "examples", "scripts", "evals"]
+exclude = ["evals/(fixtures|stub)/"]
 mypy_path = ["src"]
 explicit_package_bases = true
 
 [tool.ruff]
 line-length = 100
+extend-exclude = ["evals/fixtures", "evals/stub"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
