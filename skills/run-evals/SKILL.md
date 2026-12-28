@@ -43,6 +43,8 @@ evalharness --app evals.app:APP gate
 - `noise could explain it`: the score fell, but not clearly. More trials can tell, for this run and for the baseline.
 - `no baseline`: only the absolute limits were checked.
 
+The `NOTE` line on a pass says how small a fall this gate can catch. Give the user that number with the pass. Say that a smaller fall could have passed unseen. Do not say that nothing got worse.
+
 ## Read a failure
 
 1. In `out/report.json`, `cases.<id>.failures` lists the reasons and `errors` lists runs that crashed.

@@ -22,6 +22,16 @@ To make the gate block merges in your own repository, mark its job as a required
 - **A judge must earn the right to block.** It needs at least 30 human labels, with 10 or more passes and 10 or more fails, and must agree with at least 90% of each. Until then its verdicts are only shown. A change to the model, the prompt, or the rubric cancels the calibration.
 - **Refusals count as refusals.** The Claude example never falls back to another model, so each score belongs to one model.
 
+## What a pass does not prove
+
+A pass means that the gate saw no fall that it can see. When it compares with a baseline and passes, a `NOTE` line says how large a fall it can see:
+
+```text
+NOTE  a fall of about 8 points in the success rate of every non-critical case would fail this gate 80% of the time; a smaller fall can pass
+```
+
+The number comes from a simulation of 400 gates per step, with your cases, your `-n`, and your limits. It takes the success rates in the baseline as the true ones, and lowers every non-critical case by the same number of points. A fall in only a few cases must be larger to be caught. If the baseline itself is noisy, the line also says how often the gate would fail with no fall at all. More cases, or more trials (`-n`) for both the run and the baseline, catch smaller falls.
+
 ## How often the gate is wrong
 
 These results come from a simulation of 1,000 gates per row, with the example's 24 cases, 7 of them critical. From the root of this repository, run `.venv/bin/python -m scripts.gate_error_rates` to reproduce them.

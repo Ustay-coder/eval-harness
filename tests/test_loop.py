@@ -101,6 +101,22 @@ def test_gate_without_a_baseline_must_be_asked_for(
     assert stopped.value.code == 2
 
 
+def test_gate_states_its_limit_only_when_it_compared_and_passed(
+    run: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def notes(*args: str) -> list[str]:
+        capsys.readouterr()
+        run("gate", *args)
+        return [x for x in capsys.readouterr().out.splitlines() if x.startswith("NOTE")]
+
+    run("run", "--agent", "sim-fixed", "--judge", "keyword")
+    [note] = notes()
+    assert "about 8 points" in note and "80% of the time;" in note
+    assert notes("--no-baseline") == []
+    run("run", "--agent", "sim-regressed", "--judge", "keyword")
+    assert notes() == []
+
+
 def test_gate_says_which_rubric_did_not_count(
     run: Any, capsys: pytest.CaptureFixture[str]
 ) -> None:
