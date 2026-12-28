@@ -145,6 +145,38 @@ evalharness accept
 
 ## 작동 방식
 
+```mermaid
+flowchart TB
+    cases[("golden.jsonl<br/>입력, 상태, 기대 행동")]
+    agent("내 에이전트")
+    toolbox["Toolbox (tools.py)<br/>인자, 승인, 호출 상한 검사"]
+    tools("내 도구<br/>상태의 복사본에서 실행")
+    grade["채점 (golden.py)<br/>코드가 먼저, 심사는 선택"]
+    gate["게이트 (gate.py)<br/>0 통과, 1 실패, 2 판단 불가"]
+    baseline[("baseline.json<br/>마지막으로 받아들인 결과")]
+    prod[("운영 기록")]
+    review("기록을 읽고<br/>실패 유형 붙이기")
+
+    cases -->|"run: 사례마다 5번"| agent
+    agent -->|모든 도구 호출| toolbox
+    toolbox -->|통과한 호출| tools
+    toolbox -->|trace| grade
+    grade -->|report.json| gate
+    baseline -->|비교| gate
+    gate -->|배포한 뒤| prod
+    prod -->|sample| review
+    review -->|promote| cases
+
+    classDef yours fill:#ffe08a,stroke:#b88700,color:#1f2328
+    classDef file fill:#cfe3ff,stroke:#3b74c4,color:#1f2328
+    classDef gate fill:#d1481f,stroke:#8f2c0e,color:#ffffff
+    class agent,tools,review yours
+    class cases,baseline,prod file
+    class gate gate
+```
+
+노란색은 직접 만들거나 하는 일, 파란색은 저장된 파일, 빨간색은 배포를 막을 수 있는 곳입니다. 운영에서 찾은 실패는 사례가 되어 다음 실행부터 검사됩니다.
+
 | 단계 | 확인하는 것 | 실행 시점 | 명령 |
 |---|---|---|---|
 | 1 | 저장된 기록을 코드로 검사: 인자 형식, 승인, 중복 쓰기, 재시도 반복, 호출 상한 | 커밋마다 | `check`, `replay` |

@@ -145,6 +145,38 @@ From then on, `evalharness gate` compares each run with that baseline. [`example
 
 ## How it works
 
+```mermaid
+flowchart TB
+    cases[("golden.jsonl<br/>input, state, expected")]
+    agent("Your agent")
+    toolbox["Toolbox (tools.py)<br/>arguments, approvals, limits"]
+    tools("Your tools<br/>on a copy of the state")
+    grade["Grading (golden.py)<br/>code, then optional judge"]
+    gate["Gate (gate.py)<br/>0 pass, 1 fail, 2 undecided"]
+    baseline[("baseline.json<br/>last accepted run")]
+    prod[("Production traces")]
+    review("You read them and<br/>name each failure")
+
+    cases -->|"run: 5 times per case"| agent
+    agent -->|every tool call| toolbox
+    toolbox -->|allowed calls| tools
+    toolbox -->|trace| grade
+    grade -->|report.json| gate
+    baseline -->|compare| gate
+    gate -->|after release| prod
+    prod -->|sample| review
+    review -->|promote| cases
+
+    classDef yours fill:#ffe08a,stroke:#b88700,color:#1f2328
+    classDef file fill:#cfe3ff,stroke:#3b74c4,color:#1f2328
+    classDef gate fill:#d1481f,stroke:#8f2c0e,color:#ffffff
+    class agent,tools,review yours
+    class cases,baseline,prod file
+    class gate gate
+```
+
+Yellow is what you supply or do, blue is a saved file, and red is where a release can be blocked. A failure found in production becomes a case, so the next run checks for it.
+
 | Level | What it checks | When to run it | Commands |
 |---|---|---|---|
 | 1 | Saved traces, by code: argument format, approvals, duplicate writes, retry loops, call limits | Every commit | `check`, `replay` |
