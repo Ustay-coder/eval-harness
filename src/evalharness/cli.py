@@ -6,7 +6,8 @@ import argparse
 import json
 import os
 import sys
-from collections.abc import Sequence
+import traceback
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -49,6 +50,9 @@ def cmd_replay(app: App, args: argparse.Namespace) -> int:
 def cmd_run(app: App, args: argparse.Namespace) -> int:
     if not 1 <= args.k <= args.trials:
         raise ValueError("k must be between 1 and the number of trials")
+    _check_name("agent", args.agent, app.agents)
+    if args.judge != "none":
+        _check_name("judge", args.judge, app.judges)
     cases = _golden(app, args.golden)
     judge = app.judges[args.judge]() if args.judge != "none" else None
     trusted = trusted_rubrics(_calibration_path(app), judge, app.rubrics) if judge else set()
@@ -96,6 +100,7 @@ def cmd_accept(app: App, args: argparse.Namespace) -> int:
 
 
 def cmd_calibrate(app: App, args: argparse.Namespace) -> int:
+    _check_name("judge", args.judge, app.judges)
     judge = app.judges[args.judge]()
     labels = [Label.from_dict(r) for r in read_jsonl(args.labels or app.data / "labels.jsonl")]
     if unknown := {x.rubric for x in labels} - app.rubrics.keys():
@@ -154,6 +159,11 @@ def _reproduces(app: App, case: Case, trace: Trace) -> bool:
     # A judged rule cannot be confirmed here without a model call, so it is taken on trust.
     return bool(grade(case, trace) or check_trace(trace, app.tools, app.max_calls)
                 or case.expected.judge)
+
+
+def _check_name(kind: str, name: str, known: Iterable[str]) -> None:
+    if name not in known:
+        raise ValueError(f"unknown {kind} {name!r}; the App has: {', '.join(known) or 'none'}")
 
 
 def _golden(app: App, path: Path | None) -> list[Case]:
@@ -281,5 +291,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         code: int = args.handler(load_app(args.app), args)
     except (ValueError, TypeError, KeyError, OSError, ImportError) as exc:
         print(f"error: {exc}", file=sys.stderr)
+        return 2
+    except Exception as exc:
+        # Left alone, Python would exit with 1, which means that the agent failed the gate.
+        traceback.print_exc()
+        print(f"error: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
     return code
