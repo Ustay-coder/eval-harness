@@ -229,7 +229,7 @@ evalharness accept --baseline examples/deskpilot/data/baseline-claude.json
 
 If you reach a usage limit, the runs that follow are errors and the gate exits with code 2. It never counts them as a pass.
 
-`--token-budget` counts the agent's tokens, including cached ones, but not the judge's. Claude Code adds a short note with the date, the platform, and a few general instructions to each prompt, so results can differ from direct API calls. The default model is `claude-opus-5-6`, which has a [30-day data retention requirement](https://support.claude.com/articles/15425996-data-retention-practices-for-covered-models/). To change the model, edit `MODEL` in `examples/deskpilot/claude.py`. The tests use a fake `claude` program. The Claude agent and judge have not been run on a real model yet.
+`--token-budget` counts the agent's tokens, including cached ones, but not the judge's. Claude Code adds a short note with the date, the platform, and a few general instructions to each prompt, so results can differ from direct API calls. The default model is `claude-opus-5-6`, which has a [30-day data retention requirement](https://support.claude.com/articles/15425996-data-retention-practices-for-covered-models/). To change the model, edit `MODEL` in `examples/deskpilot/claude.py`. The tests use a fake `claude` program. On a real model, only 3 of the 24 cases have been run so far, once each. All 3 passed.
 
 ## Contributing
 

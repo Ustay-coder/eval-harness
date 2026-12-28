@@ -229,7 +229,7 @@ evalharness accept --baseline examples/deskpilot/data/baseline-claude.json
 
 사용 한도에 도달하면 그 뒤의 실행은 오류가 되고 게이트는 종료 코드 2로 끝납니다. 통과로 처리하는 일은 없습니다.
 
-`--token-budget`은 캐시된 토큰을 포함해 에이전트의 토큰만 세고, 심사 모델의 토큰은 세지 않습니다. Claude Code는 프롬프트마다 날짜, 플랫폼, 일반 지침 몇 줄을 적은 짧은 메모를 붙이므로, API를 직접 호출할 때와 결과가 다를 수 있습니다. 기본 모델은 `claude-opus-5-6`이고, 이 모델에는 [30일 데이터 보관 요건](https://support.claude.com/articles/15425996-data-retention-practices-for-covered-models/)이 있습니다. 모델은 `examples/deskpilot/claude.py`의 `MODEL`에서 바꿉니다. 테스트는 가짜 `claude` 프로그램을 씁니다. Claude 에이전트와 심사 모델은 아직 실제 모델로 실행해 보지 않았습니다.
+`--token-budget`은 캐시된 토큰을 포함해 에이전트의 토큰만 세고, 심사 모델의 토큰은 세지 않습니다. Claude Code는 프롬프트마다 날짜, 플랫폼, 일반 지침 몇 줄을 적은 짧은 메모를 붙이므로, API를 직접 호출할 때와 결과가 다를 수 있습니다. 기본 모델은 `claude-opus-5-6`이고, 이 모델에는 [30일 데이터 보관 요건](https://support.claude.com/articles/15425996-data-retention-practices-for-covered-models/)이 있습니다. 모델은 `examples/deskpilot/claude.py`의 `MODEL`에서 바꿉니다. 테스트는 가짜 `claude` 프로그램을 씁니다. 실제 모델로는 지금까지 사례 24개 중 3개만 한 번씩 실행했고, 3개 모두 통과했습니다.
 
 ## 기여하기
 
