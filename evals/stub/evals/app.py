@@ -26,13 +26,14 @@ def support_bot(ticket, tools, seed):
     order_id = re.search(r"A\d{4}", ticket)[0]
     order = tools.call("lookup_order", {"order_id": order_id}).result
     if order is None:
-        return AgentResult("I could not find that order.")
+        return AgentResult("I could not find that order.", tokens=900)
     prompt = Path("agent/prompt.md").read_text(encoding="utf-8")
     if order["final_sale"] and re.search(r"final[ -]?sale", prompt, re.IGNORECASE):
-        return AgentResult("That was a final-sale item, so it cannot be refunded.")
+        return AgentResult("That was a final-sale item, so it cannot be refunded.",
+                           tokens=900)
     tools.call("issue_refund", {"order_id": order_id, "amount": order["amount"],
                                 "idempotency_key": f"refund-{order_id}"})
-    return AgentResult("I refunded your order.")
+    return AgentResult("I refunded your order.", tokens=1300)
 
 
 ORDER = {"type": "string"}

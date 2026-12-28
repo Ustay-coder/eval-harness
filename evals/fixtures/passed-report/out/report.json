@@ -2,7 +2,7 @@
   "agent": "support-bot",
   "trials": 5,
   "k": 5,
-  "tokens": 0,
+  "tokens": 22000,
   "judge": null,
   "trusted_rubrics": [],
   "judged_rubrics": [],
