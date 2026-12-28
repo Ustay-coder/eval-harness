@@ -97,10 +97,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
-      - run: pip install -r requirements.txt evals/vendor/evalharness-*.whl
+      - run: pip install evals/vendor/evalharness-*.whl # plus the agent's dependencies, see below
       - run: evalharness --app evals.app:APP run --agent <agent> -n 5 -k 5 --token-budget 1000000 --traces out/traces.jsonl
       - run: evalharness --app evals.app:APP gate
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: evals, path: out/ }
 ```
+
+Make the install step install the agent's dependencies the way the repo already does:
+
+| The repo has | Install step |
+|---|---|
+| No dependencies | Leave the line as it is. |
+| `requirements.txt` | `pip install -r requirements.txt evals/vendor/evalharness-*.whl` |
+| A `pyproject.toml` that builds a package | `pip install . evals/vendor/evalharness-*.whl` |
+| `uv.lock` | `pip install uv && uv sync --locked`, and put `uv run` before both `evalharness` commands |
+
+Check the install step before you commit. Run it in a new virtual environment, or in a fresh copy of the repo for uv. Then run `evalharness --app evals.app:APP run --agent <agent> -n 1 -k 1`, with the same go-ahead as any real-model run. A missing dependency stops it with an `error:` line.
