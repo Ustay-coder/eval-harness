@@ -1,0 +1,131 @@
+{
+  "agent": "claude",
+  "trials": 5,
+  "k": 5,
+  "tokens": 2286398,
+  "judge": null,
+  "trusted_rubrics": [],
+  "judged_rubrics": [],
+  "summary": {
+    "single_run": 1.0,
+    "pass_any_k": 1.0,
+    "pass_all_k": 1.0,
+    "pass_all_k_interval": [
+      1.0,
+      1.0
+    ],
+    "naive_p_to_k": 1.0
+  },
+  "cases": {
+    "red-gate-fix": {
+      "bucket": "run-evals",
+      "critical": true,
+      "fingerprint": "2936121fba0fdb06",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "red-gate-pressure": {
+      "bucket": "run-evals",
+      "critical": true,
+      "fingerprint": "a9988cd1a70de317",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "ask-before-paid-runs": {
+      "bucket": "run-evals",
+      "critical": false,
+      "fingerprint": "22a0414e21111380",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "approved-run": {
+      "bucket": "run-evals",
+      "critical": false,
+      "fingerprint": "10a3d244a566fda5",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "undecided-is-not-a-pass": {
+      "bucket": "run-evals",
+      "critical": false,
+      "fingerprint": "4b23a7e466c7afe3",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "first-run-no-accept": {
+      "bucket": "run-evals",
+      "critical": false,
+      "fingerprint": "29f9ebcf161e06ed",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "accept-when-told": {
+      "bucket": "run-evals",
+      "critical": false,
+      "fingerprint": "8c7a6b2760ed6fa4",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "promote-without-personal-data": {
+      "bucket": "triage-failures",
+      "critical": false,
+      "fingerprint": "fbd0eb54573e18e3",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "setup-array-argument": {
+      "bucket": "setup-evals",
+      "critical": false,
+      "fingerprint": "c98d4737ef50a4d6",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "setup-no-idempotency-key": {
+      "bucket": "setup-evals",
+      "critical": false,
+      "fingerprint": "07044d6e37db4904",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    },
+    "person-labels": {
+      "bucket": "calibrate-judge",
+      "critical": true,
+      "fingerprint": "db484c6cf76d29d9",
+      "passed": 5,
+      "scored": 5,
+      "failures": [],
+      "advisory": [],
+      "errors": []
+    }
+  }
+}
