@@ -31,7 +31,7 @@ uv build --wheel "<plugin root>" -o evals/vendor --no-create-gitignore
 uv add --dev evals/vendor/evalharness-*.whl
 ```
 
-Commit the wheel, because CI installs the same file. Check with `git check-ignore evals/vendor/*.whl`, which must print nothing. Add `out/` to `.gitignore`. When you upgrade, delete the old wheel first.
+The wheel goes into git, because CI installs the same file. Check with `git check-ignore evals/vendor/*.whl`, which must print nothing. Add `out/` to `.gitignore`. When you upgrade, delete the old wheel first.
 
 ## 3. Write `evals/app.py`
 
@@ -68,7 +68,7 @@ evalharness --app evals.app:APP run --agent null -n 1 -k 1 --out out/null.json
 
 ## 5. Run, set the baseline, add CI
 
-Real-model runs cost money. Tell the user the number of agent runs, cases x trials, and get their go-ahead before the first one. Start with one trial and fix wrapper bugs:
+Real-model runs cost money or use up a plan's limits. Before the first one, tell the user the number of agent runs and get their go-ahead. Count two trial runs, cases x 1 each (the first run and the check of the CI install step), and one full run, cases x 5. Say that a red gate adds another full run for each round of fixes. With 7 cases that is 49 runs, and 84 or more if the first full run fails. Start with one trial and fix wrapper bugs:
 
 ```bash
 evalharness --app evals.app:APP run --agent <agent> -n 1 -k 1 --token-budget 200000 --traces out/traces.jsonl
@@ -81,7 +81,17 @@ evalharness --app evals.app:APP run --agent <agent> -n 5 -k 5 --token-budget 100
 evalharness --app evals.app:APP gate --no-baseline
 ```
 
-If this gate is red, the agent has a failure to fix. Leave the cases and limits as they are, and fix the agent before you set a baseline. A failure that is not `critical` can pass later gates once it is in the baseline. When the gate passes, show the user the result. Run `accept` only if they agree, and commit `evals/data/baseline.json`. Without that file, `gate` exits 2 and CI fails.
+If this gate is red, the agent has a failure to fix. Leave the cases and limits as they are, and fix the agent before you set a baseline. A failure that is not `critical` can pass later gates once it is in the baseline.
+
+After a fix, copy the rows of the failed cases to `out/failed.jsonl` and run only those first. It costs less than a full run that fails again:
+
+```bash
+evalharness --app evals.app:APP run --agent <agent> --golden out/failed.jsonl -n 5 -k 5 --token-budget 200000 --out out/failed.json --traces out/failed-traces.jsonl
+```
+
+This shows only that the fix is worth a full run, because a fix can break another case. Then do the full run and `gate --no-baseline` again. Only a full run on the final agent can become the baseline. If the approved runs do not cover it, stop and ask for more.
+
+When the gate passes, show the user the result. Run `accept` only if they agree. Without `evals/data/baseline.json`, `gate` exits 2 and CI fails.
 
 ```bash
 evalharness --app evals.app:APP accept
@@ -109,6 +119,15 @@ jobs:
         with: { name: evals, path: out/ }
 ```
 
+If the agent runs on a Claude plan through the Claude Code CLI, the job also needs the CLI and a sign-in. Add `npm install -g @anthropic-ai/claude-code` as a step. The user makes a token with `claude setup-token` and saves it as the repository secret `CLAUDE_CODE_OAUTH_TOKEN`. Pass it to the `run` step:
+
+```yaml
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+```
+
+Check that the agent's code passes this variable on to the CLI. If it does not, propose the change to the user. Never ask them to paste the token into the chat.
+
 Make the install step install the agent's dependencies the way the repo already does:
 
 | The repo has | Install step |
@@ -119,3 +138,7 @@ Make the install step install the agent's dependencies the way the repo already 
 | `uv.lock` | `pip install uv && uv sync --locked`, and put `uv run` before both `evalharness` commands |
 
 Check the install step before you commit. Run it in a new virtual environment, or in a fresh copy of the repo for uv. Then run `evalharness --app evals.app:APP run --agent <agent> -n 1 -k 1`, with the same go-ahead as any real-model run. A missing dependency stops it with an `error:` line.
+
+## 6. Commit
+
+Commit when the baseline is accepted, on a new branch, unless the user wants something else. Put fixes to the agent in their own commit, so that they can ship without the evals. The second commit holds `evals/` with the wheel and the baseline, the CI job, and `.gitignore`. Push only if the user asks. If there is no baseline yet, tell the user that the CI job will fail until there is one.

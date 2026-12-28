@@ -2,6 +2,7 @@
 
 import json
 import shutil
+import sys
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -116,3 +117,32 @@ def test_gate_says_which_rubric_did_not_count(
     assert run("accept") == 0
     [warning] = warnings()
     assert "no_invented_eta" in warning and "not judged" in warning
+
+
+@pytest.mark.parametrize(("source", "message"), [
+    ("x = undefined_name", "NameError: name 'undefined_name' is not defined"),
+    ("OTHER = 1", "module broken_app has no attribute APP"),
+])
+def test_an_app_that_does_not_load_is_undecided_not_failed(
+    source: str, message: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    (tmp_path / "broken_app.py").write_text(source, encoding="utf-8")
+    monkeypatch.syspath_prepend(tmp_path)
+    monkeypatch.delitem(sys.modules, "broken_app", raising=False)
+    assert cli.main(["--app", "broken_app:APP", "gate"]) == 2
+    assert f"error: {message}" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("command", [
+    ["run", "--agent", "nosuch"],
+    ["run", "--agent", "sim-fixed", "--judge", "nosuch"],
+    ["calibrate", "--judge", "nosuch"],
+])
+def test_an_unknown_name_lists_the_known_ones(
+    command: list[str], capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert cli.main(["--app", "examples.deskpilot.app:APP", *command]) == 2
+    error = capsys.readouterr().err
+    assert "'nosuch'" in error
+    assert ("sim-fixed" if command[-2] == "--agent" else "keyword") in error

@@ -47,7 +47,8 @@ evalharness --app evals.app:APP gate
 1. In `out/report.json`, `cases.<id>.failures` lists the reasons and `errors` lists runs that crashed.
 2. In `out/traces.jsonl`, find the runs with id `<case id>#<n>`. Read the tool calls, `blocked`, `error`, and the reply.
 3. Say what the agent did, what it should have done, and which prompt, tool description, or code caused it. Quote the trace.
-4. Fix the agent and run again with the same settings.
+4. Fix the agent. To save runs, first run only the failed cases: copy their rows to `out/failed.jsonl`, and pass `--golden out/failed.jsonl --out out/failed.json`. Do not gate that report.
+5. Then run all cases again with the same settings, and gate that. Each full run needs the user's go-ahead if the approved runs do not cover it.
 
 The pass rules are in `<plugin root>/src/evalharness/golden.py` and `<plugin root>/src/evalharness/checks.py`. The gate rules are in `<plugin root>/src/evalharness/gate.py`.
 

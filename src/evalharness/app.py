@@ -38,7 +38,11 @@ class App:
 
 def load_app(target: str) -> App:
     module, _, attribute = target.partition(":")
-    app = getattr(importlib.import_module(module), attribute or "APP")
+    attribute = attribute or "APP"
+    loaded = importlib.import_module(module)
+    if not hasattr(loaded, attribute):
+        raise ValueError(f"module {module} has no attribute {attribute}")
+    app = getattr(loaded, attribute)
     if not isinstance(app, App):
         raise TypeError(f"{target} is not an evalharness App")
     return app
