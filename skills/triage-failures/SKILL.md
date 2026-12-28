@@ -46,6 +46,8 @@ The user confirms what should have happened. Use `--critical` only for a failure
 evalharness --app evals.app:APP promote out/prod.jsonl <trace_id> --case-id <case_id> --bucket <bucket> --expected '{"must_call": [{"tool": "lookup_order", "args": {"order_id": "A1842"}}], "must_not_call": ["issue_refund"], "final_state": {"refunds": []}}'
 ```
 
+Do not promote a failure that the agent used for the runs cannot reproduce, such as one in the user's own loop when the runs use the Claude Code CLI. Test it in the user's test suite with a scripted model. Step 4 of the `setup-evals` skill has the full rule.
+
 `promote` refuses a case that the original trace passes. If it refuses, `expected` does not describe the failure, so correct it. Three situations make this check prove nothing:
 
 - The trace has no `final_state` and `expected` has one.

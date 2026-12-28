@@ -56,6 +56,10 @@ Copy the row shape from `<plugin root>/examples/deskpilot/data/golden.jsonl`. In
 
 Ask the user for real traces or for failures they have seen. Remove personal data from anything you copy. Set `source` to the trace id or `"user report"`. If you invent a case, set `source` to `"synthetic"` and tell the user which ones you invented. Mark `critical` only for failures that must never happen once. Have the user confirm the expected results.
 
+Write only cases that the agent chosen for the runs can decide. If the runs use a Claude plan through the Claude Code CLI, no case may need an API key. Do not add a second agent that is billed per token to make one case work.
+
+The CLI brings its own loop, so it cannot decide a case whose result depends on the loop in the user's code. Examples are a tool that the code removes after repeated errors and a last step without tools. The CLI also tells the model the date, so it cannot show what an agent does without it. Do not write these cases. Test the loop in the user's test suite with a scripted model, which is free, and tell the user what you left out.
+
 Prove that every case can fail. This run is free and must print `single run  0.0%`. If a case passes, add a `must_call` or `final_state` that only a working agent meets. If the right behavior uses no tool, such as asking for a missing ID, leave the case out and tell the user that it is untested.
 
 ```bash
