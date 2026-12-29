@@ -4,11 +4,13 @@ import json
 import os
 import sys
 import time
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from evalharness.judge import Rubric
 from evalharness.runner import record
 from evalharness.trace import ToolCall, Trace
 from examples.deskpilot import claude
@@ -191,6 +193,23 @@ def test_judge_sees_tool_results_and_reply_cannot_close_the_data_tag(tmp_path: P
     assert (verdict.passed, verdict.reason) == (False, "no date returned")
     prompt = fake.seen["prompt"]
     assert '"eta": null' in prompt and prompt.count("</run>") == 1
+
+
+@pytest.mark.parametrize("name", ["JUDGE_PROMPT", "VERDICT_SCHEMA", "EFFORT", "_judge_input"])
+def test_judge_id_changes_with_its_setup(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    before = ClaudeJudge().id
+    assert ClaudeJudge().id == before
+    changed: Any = "changed"
+    if name == "_judge_input":
+        original = claude._judge_input
+
+        def changed(rubric: Rubric, trace: Trace) -> str:
+            swapped = replace(rubric, fail_examples=rubric.pass_examples,
+                              pass_examples=rubric.fail_examples)
+            return original(swapped, trace)
+
+    monkeypatch.setattr(claude, name, changed)
+    assert ClaudeJudge().id != before
 
 
 @pytest.mark.parametrize("result", [
