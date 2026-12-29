@@ -25,7 +25,7 @@ class Decision:
     failures: list[str] = field(default_factory=list)
     # The run cannot support a decision either way. Must not be read as a pass.
     inconclusive: list[str] = field(default_factory=list)
-    # What this decision does not cover. Shown to the reader, never changes the exit code.
+    # What this decision does not cover or does not block. Never changes the exit code.
     warnings: list[str] = field(default_factory=list)
 
     @property
@@ -89,6 +89,18 @@ def decide(report: dict[str, Any], baseline: dict[str, Any] | None, policy: Poli
             decision.failures.append(
                 f"{case_id} fell from {before:.0%} to {after:.0%}: {new['failures']}"
             )
+    # Every fall is named, even one too small to block, so that a pass does not hide it.
+    falls = sorted(
+        ((old["passed"] / old["scored"] - new["passed"] / new["scored"], case_id, old, new)
+         for case_id, old, new in shared),
+        key=lambda fall: (-fall[0], fall[1]),
+    )
+    if worse := [f"{case_id} ({old['passed']}/{old['scored']} to {new['passed']}/{new['scored']})"
+                 for drop, case_id, old, new in falls if drop > 0]:
+        decision.warnings.append(
+            f"{len(worse)} of {len(shared)} compared cases passed fewer runs than in the baseline: "
+            f"{', '.join(worse)}"
+        )
     if shared:
         before = mean([pass_all_k(old["passed"], old["scored"], k) for _, old, _ in shared])
         after = mean([pass_all_k(new["passed"], new["scored"], k) for _, _, new in shared])
