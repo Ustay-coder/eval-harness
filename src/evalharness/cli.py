@@ -16,6 +16,7 @@ from .checks import check_trace
 from .gate import Policy, decide
 from .golden import Case, find_problems, grade, load_cases
 from .judge import Label, calibrate, save_calibrations, trusted_rubrics
+from .power import POWER, sensitivity
 from .runner import build_report, run_cases
 from .trace import Trace, load_traces, read_jsonl, save_traces, write_jsonl
 from .triage import bucket_counts, promote, retry_rate, review_queue
@@ -78,13 +79,20 @@ def cmd_gate(app: App, args: argparse.Namespace) -> int:
                          "or pass --no-baseline to check absolute limits only")
     baseline = None if args.no_baseline else _read_json(baseline_path)
     policy = Policy(args.min_pass, args.max_drop, args.max_case_drop)
-    decision = decide(_read_json(args.report), baseline, policy)
+    report = _read_json(args.report)
+    decision = decide(report, baseline, policy)
     for reason in decision.failures:
         print(f"FAIL  {reason}")
     for reason in decision.inconclusive:
         print(f"UNDECIDED  {reason}")
     for reason in decision.warnings:
         print(f"WARN  {reason}")
+    if baseline and decision.exit_code == 0 and (seen := sensitivity(report, baseline, policy)):
+        noise = f"{seen.false_alarms:.0%}"
+        print(f"NOTE  a fall of about {seen.points} points in the success rate of every "
+              f"non-critical case would fail this gate {POWER:.0%} of the time"
+              + (f", and no fall at all {noise} of the time" if noise != "0%" else "")
+              + "; a smaller fall can pass")
     print({0: "gate passed", 1: "gate failed", 2: "gate undecided"}[decision.exit_code])
     return decision.exit_code
 

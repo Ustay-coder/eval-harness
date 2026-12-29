@@ -35,17 +35,21 @@ def drop_p_value(old: Sequence[tuple[int, int]], new: Sequence[tuple[int, int]])
     If nothing changed, a case's passes fall among its old and new runs at random. Counting the
     ways within each case keeps a hard case from being compared with an easy one.
     """
-    ways = [1]  # ways[x]: how many splits give the new runs x passes in total
+    # ways[x]: how many splits give the new runs x failures in total. Failures, not passes, because
+    # they are few, and a case with none then costs nothing.
+    ways = [1]
     for (before, old_trials), (after, new_trials) in zip(old, new, strict=True):
-        total = before + after
+        total = old_trials - before + new_trials - after
+        if not total:
+            continue  # one split only, so it scales nothing
         merged = [0] * (len(ways) + min(total, new_trials))
         for x in range(min(total, new_trials) + 1):
             here = comb(new_trials, x) * comb(old_trials, total - x)
             for i, count in enumerate(ways):
                 merged[i + x] += count * here
         ways = merged
-    observed = sum(passes for passes, _ in new)
-    return sum(ways[: observed + 1]) / sum(ways)
+    observed = sum(trials - passes for passes, trials in new)
+    return sum(ways[observed:]) / sum(ways)
 
 
 def mean(values: Sequence[float]) -> float:

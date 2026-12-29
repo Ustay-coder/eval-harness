@@ -35,12 +35,15 @@ evalharness --app evals.app:APP gate
 
 `UNDECIDED` means that some runs were not scored (API errors or the token budget), or that the baseline does not match: different `-n`, `-k`, or judge, or no case in common. `error: no baseline` means that nobody has accepted one yet. Run `gate --no-baseline` to check the absolute limits, and finish step 5 of `setup-evals`.
 
-`WARN` lines say what the gate did not check:
+`WARN` lines say what the gate did not check or did not block:
 
+- `passed fewer runs than in the baseline`: these cases got worse. Name them to the user even when the gate passed, and read their traces. One lost run can be chance, so do not call it a regression without evidence.
 - `does not gate`: the judge was off or is not calibrated for that rubric. Use the `calibrate-judge` skill.
 - `new or edited since the baseline`: those cases were not compared with earlier results.
 - `noise could explain it`: the score fell, but not clearly. More trials can tell, for this run and for the baseline.
 - `no baseline`: only the absolute limits were checked.
+
+The `NOTE` line on a pass says how small a fall this gate can catch. Give the user that number with the pass. Say that a smaller fall could have passed unseen. Do not say that nothing got worse.
 
 ## Read a failure
 
