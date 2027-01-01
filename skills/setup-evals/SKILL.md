@@ -91,7 +91,15 @@ evalharness --app evals.app:APP run --agent <agent> --golden out/failed.jsonl -n
 
 This shows only that the fix is worth a full run, because a fix can break another case. Then do the full run and `gate --no-baseline` again. Only a full run on the final agent can become the baseline. If the approved runs do not cover it, stop and ask for more.
 
-When the gate passes, show the user the result. Run `accept` only if they agree. Without `evals/data/baseline.json`, `gate` exits 2 and CI fails.
+When the gate passes, find out what the cases would miss. This breaks the saved runs on purpose and grades them again, with no agent calls, so it is free:
+
+```bash
+evalharness --app evals.app:APP blindspots out/traces.jsonl
+```
+
+It exits 1 when there is a gap, which is common and does not mean that the agent is wrong. Tell the user what each `GAP` line means for their agent and propose the change that it names. Change a case only if they agree. A changed case needs a new full run before the baseline.
+
+Then show the user the result of the gate. Run `accept` only if they agree. Without `evals/data/baseline.json`, `gate` exits 2 and CI fails.
 
 ```bash
 evalharness --app evals.app:APP accept

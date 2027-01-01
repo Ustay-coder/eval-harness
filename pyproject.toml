@@ -1,6 +1,6 @@
 [project]
 name = "evalharness"
-version = "0.4.6"
+version = "0.5.0"
 description = "Closed-loop evals for tool-calling LLM agents"
 readme = "README.md"
 license = "MIT"
