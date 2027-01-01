@@ -110,6 +110,8 @@ flowchart TB
 
 Yellow is what you supply or do, blue is a saved file, and red is where a release can be blocked. Each case checks the tool calls and the final state, such as "no refund was issued". A case that passes only 3 of its 5 runs scores zero.
 
+To find out which mistakes your cases would miss, [break passing runs on purpose](docs/blind-spots.md). It makes no agent calls.
+
 | Exit code of `gate` | Meaning | What to do |
 |---|---|---|
 | 0 | Passed | Read the `WARN` lines. They name what the gate did not check, and cases that got worse without failing the gate. The `NOTE` line says how small a fall the gate can catch. |

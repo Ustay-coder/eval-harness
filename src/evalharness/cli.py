@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .app import App, load_app
+from .blindspots import BREAKS, find_blind_spots
 from .checks import check_trace
 from .gate import Policy, decide
 from .golden import Case, find_problems, grade, load_cases
@@ -121,6 +122,39 @@ def cmd_calibrate(app: App, args: argparse.Namespace) -> int:
         for line in r.disagreements:
             print(f"  {line}")
     return 0 if all(r.trusted for r in results) else 1
+
+
+def cmd_blindspots(app: App, args: argparse.Namespace) -> int:
+    if args.judge != "none":
+        _check_name("judge", args.judge, app.judges)
+    cases = _golden(app, args.golden)
+    judge = app.judges[args.judge]() if args.judge != "none" else None
+    trusted = trusted_rubrics(_calibration_path(app), judge, app.rubrics) if judge else set()
+    result = find_blind_spots(app, cases, load_traces(args.traces), judge, trusted)
+    for case_id, why in result.skipped.items():
+        print(f"SKIP  {case_id}: {why}")
+    for name, found in result.findings.items():
+        what, fix, _ = BREAKS[name]
+        if not found.tried:
+            print(f"SKIP  {name}: no trace to try it on")
+            continue
+        print(f"{'GAP ' if found.missed or found.advisory else 'OK  '}  {name}: "
+              f"caught in {len(found.caught)} of {found.tried} cases. The agent {what}.")
+        if found.missed:
+            print(f"      missed: {', '.join(found.missed)}")
+        if found.advisory:
+            print(f"      seen only by a judge that may not gate: {', '.join(found.advisory)}")
+        if found.missed or found.advisory:
+            print(f"      to close it: {fix}")
+    if judge is None and any(case.expected.judge for case in cases):
+        print("NOTE  the judge was off, so a gap may be one that it would catch")
+    tried = sum(f.tried for f in result.findings.values())
+    if not tried:
+        raise ValueError("nothing to break; save passing runs of these cases with "
+                         "`evalharness run --traces`")
+    caught = sum(len(f.caught) for f in result.findings.values())
+    print(f"caught {caught} of {tried} broken runs")
+    return 0 if caught == tried else 1
 
 
 def cmd_sample(app: App, args: argparse.Namespace) -> int:
@@ -262,6 +296,12 @@ def build_parser() -> argparse.ArgumentParser:
     p = command("calibrate", cmd_calibrate, "compare a judge with human labels")
     p.add_argument("--judge", required=True)
     p.add_argument("--labels", type=Path)
+
+    p = command("blindspots", cmd_blindspots,
+                "break saved passing runs on purpose and list what the cases miss")
+    p.add_argument("traces", type=Path, help="traces of a run of the golden set")
+    p.add_argument("--judge", default="none")
+    p.add_argument("--golden", type=Path)
 
     p = command("sample", cmd_sample, "pick production traces to read")
     p.add_argument("traces", type=Path)
